@@ -46,6 +46,7 @@ public final class BotCtlPlugin implements ZenithProxyPlugin {
             Raid.get().start();
             Drink.init(installDir);
             Drink.get().start();
+            QueueWatch.init();
 
             // 3) HTTP 面板
             panel = new Panel(cfg, installDir);

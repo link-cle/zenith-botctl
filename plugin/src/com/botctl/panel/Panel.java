@@ -200,6 +200,20 @@ public final class Panel {
             return;
         }
 
+        // ---- 队列状态（调试：注入一条字幕文本）
+        if (path.equals("/api/queue/state")) {
+            send(ex, 200, QueueWatch.state());
+            return;
+        }
+        if (path.equals("/api/queue/test")) {
+            try {
+                if (reqBody.has("text")) QueueWatch.injectText(reqBody.get("text").getAsString());
+            } catch (Throwable ignored) {
+            }
+            send(ex, 200, QueueWatch.state());
+            return;
+        }
+
         // ---- 自动喝不祥之瓶
         if (path.equals("/api/drink/get")) {
             send(ex, 200, Drink.get().state());
@@ -283,10 +297,7 @@ public final class Panel {
         JsonObject o = new JsonObject();
         boolean online = "Online".equalsIgnoreCase(st.getOrDefault("status", ""));
         o.addProperty("connected", online);
-        o.addProperty("inQueue", false);
-        o.addProperty("queuePosition", 0);
-        o.addProperty("queueOnlinePlayers", 0);
-        o.addProperty("queuePos", "");
+        QueueWatch.fill(o);
         o.addProperty("username", st.getOrDefault("username", "-"));
         o.addProperty("proxyAddress", st.getOrDefault("proxyIp", "-"));
         o.addProperty("proxyIp", st.getOrDefault("proxyIp", ""));

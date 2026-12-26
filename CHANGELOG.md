@@ -22,6 +22,18 @@
 
 ## v5.16
 
+### 修复（队列位置不显示）
+- 自研面板替换旧 WebUI 后，把 dashboard 里的
+  inQueue / queuePosition / queueOnlinePlayers / queuePos 写死成了 0/空，
+  App 状态页的「队列位置」就一直是“未在排队”。
+- 现在补回旧 WebUI 的 QueueParser 逻辑：
+  - 监听 ClientboundSetSubtitleTextPacket，解析形如 "510 在线 | 位置: 154" 的字幕；
+  - ClientboundClearTitlesPacket 收到时清空位置；
+  - 断线 / 队列完成事件时重置；
+  - 2b2t 仍走 ZenithProxy 原生 Proxy.isInQueue() / getQueuePosition()。
+- 调试端点：POST /api/queue/state、POST /api/queue/test {"text":"510 在线 | 位置: 154"}。
+- 实测：真实字幕解析出 position=154 / online=510，dashboard 正确返回。
+
 ### 新增：自动喝不祥之瓶（Ominous Bottle）
 - 袭击助手页里新增「自动喝不祥之瓶」：**按间隔自动喝瓶触发/续上袭击**，让袭击助手有活可干。
 - 默认认两种物品 id：
